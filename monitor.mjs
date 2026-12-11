@@ -117,7 +117,7 @@ async function browserPage(url) {
 
 export async function check({ statePath, getPage, lists = sources, details = knownDetails, availableDays = 3 }) {
   const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : { lists: {}, details: {}, alerts: [] };
-  const result = { alerts: [], status: [], successful: 0 };
+  const result = { alerts: [], status: [], successful: 0, successfulLists: 0 };
   for (const source of lists) {
     try {
       const current = readList(await getPage(source.url), source);
@@ -130,6 +130,7 @@ export async function check({ statePath, getPage, lists = sources, details = kno
       const matches = Object.values(current).filter(job => job.relevant);
       state.lists[source.url] = { seen: [...seen], matches };
       result.successful++;
+      result.successfulLists++;
       result.status.push(`${source.name}：${Object.keys(current).length} 个可识别岗位，${matches.length} 个符合订阅${previous ? '' : '，已建立基线'}`);
     } catch (error) { result.status.push(`${source.name}：${error.cause?.code || error.message}`); }
   }
